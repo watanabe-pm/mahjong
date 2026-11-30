@@ -3,10 +3,10 @@
 調整さん風の出欠表と、半荘のポイントからシーズン順位を出す戦績ページです。ページは GitHub Pages に置きます。データは Google スプレッドシートに保存します。利用者はログイン不要です。
 
 ```
-[ブラウザ] 各 .html / .js / style.css（GitHub Pages）
+[ブラウザ] 各 .html / js/ / css/（GitHub Pages）
      │  fetch（GET：一覧 / POST：保存・編集・削除）
      ▼
-[Google Apps Script] Code.gs（ウェブアプリ）
+[Google Apps Script] gas/Code.gs（ウェブアプリ）
      │
      ▼
 [Google スプレッドシート] answers / games / config / log シート
@@ -16,21 +16,21 @@
 
 | ファイル | 置き場所 | 役割 |
 | --- | --- | --- |
-| `index.html` / `home.js` | GitHub リポジトリ | ホーム（開催予定・ランキング） |
-| `schedule.html` / `schedule.js` | GitHub リポジトリ | 日程調整 |
+| `index.html` / `js/home.js` | GitHub リポジトリ | ホーム（開催予定・ランキング） |
+| `schedule.html` / `js/schedule.js` | GitHub リポジトリ | 日程調整 |
 | `rules.html` | GitHub リポジトリ | ルール |
-| `results.html` / `results.js` | GitHub リポジトリ | 対局履歴・ポイントの記録 |
-| `common.js` | GitHub リポジトリ | 設定（GAS_URL・候補日）と共通処理 |
-| `scoring.js` | GitHub リポジトリ | 順位・集計 |
-| `style.css` / `images/` | GitHub リポジトリ | 見た目・ヘッダー画像 |
+| `results.html` / `js/results.js` | GitHub リポジトリ | 対局履歴・ポイントの記録 |
+| `js/common.js` | GitHub リポジトリ | 設定（GAS_URL・候補日）と共通処理 |
+| `js/scoring.js` | GitHub リポジトリ | 順位・集計 |
+| `css/style.css` / `images/` | GitHub リポジトリ | 見た目・ヘッダー画像 |
 | `tests/` | GitHub リポジトリ | テスト（`node --test`） |
-| `Code.gs` | スプレッドシートの Apps Script | データの読み書き |
+| `gas/Code.gs` | スプレッドシートの Apps Script | データの読み書き |
 
 ## 手順 1：スプレッドシートと GAS を用意する
 
 1. Google ドライブで新しいスプレッドシートを作る（名前は自由。例：「年末麻雀 日程調整」）
 2. メニューの **拡張機能 → Apps Script** を開く
-3. 最初からある `コード.gs` の中身を全部消して、`Code.gs` の中身を貼り付けて保存する
+3. 最初からある `コード.gs` の中身を全部消して、`gas/Code.gs` の中身を貼り付けて保存する
 4. 関数の選択欄で `setup` を選んで **実行** する
    - 初回は承認画面が出るので、自分の Google アカウントで許可する
    - 「このアプリは Google で確認されていません」と出たら、**詳細 → （プロジェクト名）に移動** で進む（自分で作ったスクリプトなので問題ありません）
@@ -43,9 +43,9 @@
    - **デプロイ** を押す
 6. 表示された **ウェブアプリの URL**（`https://script.google.com/macros/s/…/exec`）をコピーする
 
-## 手順 2：common.js に URL を設定する
+## 手順 2：js/common.js に URL を設定する
 
-`common.js` の先頭の設定部分にある `GAS_URL` を、コピーした URL に書き換えます。
+`js/common.js` の先頭の設定部分にある `GAS_URL` を、コピーした URL に書き換えます。
 
 ```js
 const GAS_URL = "https://script.google.com/macros/s/xxxxxxxx/exec";
@@ -54,8 +54,8 @@ const GAS_URL = "https://script.google.com/macros/s/xxxxxxxx/exec";
 ## 手順 3：GitHub Pages で公開する
 
 1. GitHub で新しいリポジトリを作る（Public）
-2. `.html`・`.js`・`style.css`・`images/` をアップロードする（**Add file → Upload files**）
-   - `Code.gs` と `README.md` は置いても置かなくても動きます
+2. `.html`・`css/`・`js/`・`images/` をアップロードする（**Add file → Upload files**。フォルダごとドラッグする）
+   - `gas/`・`tests/` と `README.md` は置いても置かなくても動きます
 3. リポジトリの **Settings → Pages** を開く
    - Source：**Deploy from a branch**
    - Branch：**main** / **/(root)** → **Save**
@@ -66,7 +66,7 @@ const GAS_URL = "https://script.google.com/macros/s/xxxxxxxx/exec";
 
 ### 候補日を変える
 
-`Code.gs` の `DATE_KEYS` と、`common.js` の `DATES` を同じキー・同じ並びに揃えます。すでに回答がある状態で変えると、古い列とずれるので、回答が入る前に決めるのがおすすめです。
+`gas/Code.gs` の `DATE_KEYS` と、`js/common.js` の `DATES` を同じキー・同じ並びに揃えます。すでに回答がある状態で変えると、古い列とずれるので、回答が入る前に決めるのがおすすめです。
 
 ### 戦績の設定を変える
 
@@ -85,13 +85,13 @@ const GAS_URL = "https://script.google.com/macros/s/xxxxxxxx/exec";
 
 戦績の合言葉（`GAMES_PASSCODE`）とは別のものです。GAS の URL はページのソースから誰でも見られるため、URL を知っていれば誰でも書き込めます。気になる場合は次のようにします。
 
-1. `Code.gs` の `PASSCODE` に合言葉を入れる（例：`const PASSCODE = 'pon';`）
-2. `common.js` の `NEED_PASSCODE` を `true` にする
+1. `gas/Code.gs` の `PASSCODE` に合言葉を入れる（例：`const PASSCODE = 'pon';`）
+2. `js/common.js` の `NEED_PASSCODE` を `true` にする
 3. 参加者には URL と一緒に合言葉を伝える
 
 合言葉は書き込み（回答・編集・削除）だけに必要で、表の閲覧には要りません。
 
-### Code.gs を書き換えたとき
+### gas/Code.gs を書き換えたとき
 
 保存しただけでは公開中のウェブアプリに反映されません。**デプロイ → デプロイを管理 → 鉛筆アイコン → バージョン：新バージョン → デプロイ** で更新すると、URL を変えずに反映できます（「新しいデプロイ」を作ると URL が変わるので注意）。
 

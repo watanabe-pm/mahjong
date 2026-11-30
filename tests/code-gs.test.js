@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const SRC = fs.readFileSync(path.join(__dirname, "../Code.gs"), "utf8");
+const SRC = fs.readFileSync(path.join(__dirname, "../gas/Code.gs"), "utf8");
 
 function makeSheet() {
   const rows = [];

@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const S = require("../scoring.js");
+const S = require("../js/scoring.js");
 
 const game = (pts, extra = {}) => ({
   id: "g",

@@ -1,83 +1,44 @@
+// 日程調整：回答の一覧と入力
 (() => {
   "use strict";
 
-  /* ===== 設定 ===== */
-  // GASを「ウェブアプリ」としてデプロイしたときのURL（…/exec で終わるもの）を貼り付ける
-  const GAS_URL =
-    "https://script.google.com/macros/s/AKfycbyk3B7deFWWmgVrd376fouLXK0UYZ-kmS9nKJUuLRv3dG89_pVXSBWFDV_pgVN3foT1qw/exec";
-  // Code.gs の PASSCODE を設定した場合は true にする（入力欄に合言葉が表示される）
-  const NEED_PASSCODE = false;
-  // 候補日（Code.gs の DATE_KEYS と同じ並び・同じキーにする）
-  const DATES = [
-    { k: "d1226", m: 12, d: 26, w: "土" },
-    { k: "d1227", m: 12, d: 27, w: "日" },
-    { k: "d1228", m: 12, d: 28, w: "月" },
-    { k: "d1229", m: 12, d: 29, w: "火" },
-    { k: "d1230", m: 12, d: 30, w: "水" },
-    { k: "d1231", m: 12, d: 31, w: "木" },
-  ];
-  /* ================ */
+  // 設定（GAS_URL・NEED_PASSCODE・DATES）は common.js にある
+  const {
+    NEED_PASSCODE,
+    DATES,
+    MARKS,
+    $,
+    esc,
+    setMsg,
+    showConfirm,
+    dateLabel,
+    dayLabel,
+    configured,
+    storage,
+  } = App;
 
-  const MARKS = ["o", "t", "x"];
   const SYM = { o: "○", t: "△", x: "×" };
-  const POINT = { o: 2, t: 1, x: 0 };
   const PLAYERS_PER_TABLE = 4;
-  const REFRESH_MS = 30000;
   const KEY_STORAGE = "mj-key";
 
   const TEXT = {
+    ...App.TEXT,
     loadFailed:
       "回答データを読み込めませんでした。時間をおいて開き直してください。",
-    notConfigured:
-      "設定がまだです：app.js の GAS_URL にGASのURLを貼り付けてください。",
-    notConfiguredSend: "GAS_URL が設定されていません（README参照）。",
-    saveFailed: "保存できませんでした。もう一度押してください。",
-    network: "通信に失敗しました。電波を確認してもう一度押してください。",
     saved: "保存しました。ありがとうございます！",
-    deleted: "削除しました。",
-    noKey: "合言葉を入力してください。",
   };
-  // サーバー（Code.gs）が返す error コード → 表示文
   const ERR = {
-    passcode: "合言葉が違います。",
+    ...App.ERR,
     name: "名前を入力してください。",
     marks: "すべての候補日に ○△× を選んでください。",
     duplicate:
       "同じ名前の回答があります。表の名前をタップして編集してください。",
     notfound: "その回答は削除されています。表を確認してください。",
-    busy: "混み合っています。少し待ってからもう一度押してください。",
   };
 
   /* ----- 小道具 ----- */
-  const $ = (id) => document.getElementById(id);
-  const ESC_MAP = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  };
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC_MAP[c]);
-  const isMark = (v) => MARKS.includes(v);
-  const dateLabel = (x) => `${x.m}/${x.d}`;
   const dayClass = (w) => (w === "土" ? "sat" : w === "日" ? "sun" : "");
   const emptyPick = () => Object.fromEntries(DATES.map((x) => [x.k, ""]));
-  const configured =
-    /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(GAS_URL);
-  const storage = {
-    get(k) {
-      try {
-        return localStorage.getItem(k) || "";
-      } catch {
-        return "";
-      }
-    },
-    set(k, v) {
-      try {
-        localStorage.setItem(k, v);
-      } catch {}
-    },
-  };
 
   /* ----- 状態 ----- */
   const state = {
@@ -91,13 +52,7 @@
   /* ----- 集計 ----- */
   const countMark = (k, v) => state.rows.filter((r) => r.a[k] === v).length;
 
-  function bestFlags() {
-    const scores = DATES.map((x) =>
-      state.rows.reduce((s, r) => s + (POINT[r.a[x.k]] ?? 0), 0),
-    );
-    const max = Math.max(...scores);
-    return scores.map((s) => max > 0 && s === max);
-  }
+  const bestFlags = () => Scoring.bestDates(state.rows, DATES);
 
   /* ----- 表の描画 ----- */
   function renderHead() {
@@ -153,14 +108,11 @@
         (v) =>
           `<button type="button" class="${v}" data-k="${x.k}" data-v="${v}" aria-pressed="${state.pick[x.k] === v}" aria-label="${SYM[v]}">${SYM[v]}</button>`,
       ).join("");
-      return `<div class="drow"><span class="dl">${dateLabel(x)}（${x.w}）</span><div class="seg" role="group" aria-label="${dateLabel(x)}">${buttons}</div></div>`;
+      return `<div class="drow"><span class="dl">${dayLabel(x)}</span><div class="seg" role="group" aria-label="${dateLabel(x)}">${buttons}</div></div>`;
     }).join("");
   }
 
-  const setMsg = (t) => ($("msg").textContent = t);
-  const setStatus = (t) => ($("status").textContent = t);
   const getKey = () => (NEED_PASSCODE ? $("key").value.trim() : "");
-  const showConfirm = (on) => $("confirm").classList.toggle("on", on);
 
   // row を渡すと編集モード、null で新規入力モード
   function setFormMode(row) {
@@ -198,42 +150,10 @@
   }
 
   /* ----- 通信 ----- */
-  function normalizeRows(list) {
-    if (!Array.isArray(list)) return [];
-    return list
-      .filter((v) => v && v.id)
-      .map((v) => {
-        const src = v.a && typeof v.a === "object" ? v.a : {};
-        return {
-          id: String(v.id),
-          name: String(v.name || "（名前なし）"),
-          cmt: String(v.cmt || ""),
-          a: Object.fromEntries(
-            DATES.map((x) => [x.k, isMark(src[x.k]) ? src[x.k] : ""]),
-          ),
-        };
-      });
-  }
-
-  async function request(payload) {
-    // Content-Type を付けない（text/plain になる）ことで、GASが扱えないプリフライトを避ける
-    const res = payload
-      ? await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payload) })
-      : await fetch(`${GAS_URL}?t=${Date.now()}`);
-    if (!res.ok) throw new Error(`http ${res.status}`);
-    return res.json();
-  }
-
-  async function load({ quiet = false } = {}) {
-    try {
-      const d = await request();
-      if (!d.ok) throw new Error(d.error);
-      state.rows = normalizeRows(d.rows);
-      renderTable();
-      setStatus("");
-    } catch {
-      if (!quiet) setStatus(TEXT.loadFailed);
-    }
+  async function load() {
+    if (state.busy) return;
+    state.rows = await App.getAnswers();
+    renderTable();
   }
 
   function setBusy(on) {
@@ -243,18 +163,14 @@
   }
 
   async function send(payload, okText) {
-    if (!configured) {
-      setMsg(TEXT.notConfiguredSend);
-      return false;
-    }
     setBusy(true);
     try {
-      const d = await request({ ...payload, key: getKey() });
+      const d = await App.post({ ...payload, key: getKey() });
       if (!d.ok) {
         setMsg(ERR[d.error] || TEXT.saveFailed);
         return false;
       }
-      state.rows = normalizeRows(d.rows);
+      state.rows = App.normalizeRows(d.rows);
       state.newId = d.id || null;
       renderTable();
       setMsg(okText);
@@ -329,15 +245,6 @@
   renderDates();
   renderTable();
 
-  if (!configured) {
-    setStatus(TEXT.notConfigured);
-    $("save").disabled = true;
-  } else {
-    const refresh = () => {
-      if (!state.busy && !document.hidden) load({ quiet: true });
-    };
-    load();
-    setInterval(refresh, REFRESH_MS);
-    document.addEventListener("visibilitychange", refresh);
-  }
+  $("save").disabled = !configured;
+  App.start(load, TEXT.loadFailed);
 })();

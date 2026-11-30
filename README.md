@@ -1,26 +1,30 @@
-# 年末麻雀大会 日程調整
+# MAJAN LEAGUE 日程調整・戦績
 
-調整さん風の出欠表です。ページは GitHub Pages に置きます。回答は Google スプレッドシートに保存します。回答する人はログイン不要です。
+調整さん風の出欠表と、半荘のポイントからシーズン順位を出す戦績ページです。ページは GitHub Pages に置きます。データは Google スプレッドシートに保存します。利用者はログイン不要です。
 
 ```
-[ブラウザ] index.html / app.js / style.css（GitHub Pages）
-     │  fetch（GET：一覧 / POST：保存・削除）
+[ブラウザ] 各 .html / .js / style.css（GitHub Pages）
+     │  fetch（GET：一覧 / POST：保存・編集・削除）
      ▼
 [Google Apps Script] Code.gs（ウェブアプリ）
      │
      ▼
-[Google スプレッドシート] answers シート
+[Google スプレッドシート] answers / games / config / log シート
 ```
 
 ## ファイル
 
-| ファイル     | 置き場所                       | 役割             |
-| ------------ | ------------------------------ | ---------------- |
-| `index.html` | GitHub リポジトリ              | 画面の骨組み     |
-| `style.css`  | GitHub リポジトリ              | 見た目           |
-| `app.js`     | GitHub リポジトリ              | 表示と入力の処理・設定 |
-| `images/`    | GitHub リポジトリ              | ヘッダー画像     |
-| `Code.gs`    | スプレッドシートの Apps Script | 回答の読み書き   |
+| ファイル | 置き場所 | 役割 |
+| --- | --- | --- |
+| `index.html` / `home.js` | GitHub リポジトリ | ホーム（開催予定・ランキング） |
+| `schedule.html` / `schedule.js` | GitHub リポジトリ | 日程調整 |
+| `rules.html` | GitHub リポジトリ | ルール |
+| `results.html` / `results.js` | GitHub リポジトリ | 対局履歴・ポイントの記録 |
+| `common.js` | GitHub リポジトリ | 設定（GAS_URL・候補日）と共通処理 |
+| `scoring.js` | GitHub リポジトリ | 順位・集計 |
+| `style.css` / `images/` | GitHub リポジトリ | 見た目・ヘッダー画像 |
+| `tests/` | GitHub リポジトリ | テスト（`node --test`） |
+| `Code.gs` | スプレッドシートの Apps Script | データの読み書き |
 
 ## 手順 1：スプレッドシートと GAS を用意する
 
@@ -30,7 +34,8 @@
 4. 関数の選択欄で `setup` を選んで **実行** する
    - 初回は承認画面が出るので、自分の Google アカウントで許可する
    - 「このアプリは Google で確認されていません」と出たら、**詳細 → （プロジェクト名）に移動** で進む（自分で作ったスクリプトなので問題ありません）
-   - スプレッドシートに `answers` シートと見出し行ができれば OK
+   - スプレッドシートに `answers`・`games`・`config`・`log` シートができれば OK
+   - 戦績の合言葉を **プロジェクトの設定 → スクリプト プロパティ** の `GAMES_PASSCODE` に設定する（設定するまで戦績は書き込めません）
 5. 右上の **デプロイ → 新しいデプロイ** を開く
    - 種類の選択（歯車）で **ウェブアプリ** を選ぶ
    - 次のユーザーとして実行：**自分**
@@ -38,9 +43,9 @@
    - **デプロイ** を押す
 6. 表示された **ウェブアプリの URL**（`https://script.google.com/macros/s/…/exec`）をコピーする
 
-## 手順 2：app.js に URL を設定する
+## 手順 2：common.js に URL を設定する
 
-`app.js` の先頭の設定部分にある `GAS_URL` を、コピーした URL に書き換えます。
+`common.js` の先頭の設定部分にある `GAS_URL` を、コピーした URL に書き換えます。
 
 ```js
 const GAS_URL = "https://script.google.com/macros/s/xxxxxxxx/exec";
@@ -49,7 +54,7 @@ const GAS_URL = "https://script.google.com/macros/s/xxxxxxxx/exec";
 ## 手順 3：GitHub Pages で公開する
 
 1. GitHub で新しいリポジトリを作る（Public）
-2. `index.html`・`style.css`・`app.js`・`images/` をアップロードする（**Add file → Upload files**）
+2. `.html`・`.js`・`style.css`・`images/` をアップロードする（**Add file → Upload files**）
    - `Code.gs` と `README.md` は置いても置かなくても動きます
 3. リポジトリの **Settings → Pages** を開く
    - Source：**Deploy from a branch**
@@ -61,14 +66,27 @@ const GAS_URL = "https://script.google.com/macros/s/xxxxxxxx/exec";
 
 ### 候補日を変える
 
-`Code.gs` の `DATE_KEYS` と、`app.js` の `DATES` を同じキー・同じ並びに揃えます。すでに回答がある状態で変えると、古い列とずれるので、回答が入る前に決めるのがおすすめです。
+`Code.gs` の `DATE_KEYS` と、`common.js` の `DATES` を同じキー・同じ並びに揃えます。すでに回答がある状態で変えると、古い列とずれるので、回答が入る前に決めるのがおすすめです。
 
-### 合言葉を付ける
+### 戦績の設定を変える
 
-GAS の URL はページのソースから誰でも見られるため、URL を知っていれば誰でも書き込めます。気になる場合は次のようにします。
+`config` シートの値を書き換えます（GAS の再デプロイは不要）。
+
+| キー | 用途 |
+| --- | --- |
+| `season` / `season_name` | 集計するシーズン / ホームの見出し |
+| `schedule_open` | TRUE ならホームに日程調整カードを出す |
+| `schedule_title` | カードのタイトル |
+| `next_date` | 決まった開催日（例：2026-12-28） |
+
+ポイントは卓で計算して入力するので、ルールを変えたときは `rules.html` の説明だけを直します。
+
+### 日程調整に合言葉を付ける
+
+戦績の合言葉（`GAMES_PASSCODE`）とは別のものです。GAS の URL はページのソースから誰でも見られるため、URL を知っていれば誰でも書き込めます。気になる場合は次のようにします。
 
 1. `Code.gs` の `PASSCODE` に合言葉を入れる（例：`const PASSCODE = 'pon';`）
-2. `app.js` の `NEED_PASSCODE` を `true` にする
+2. `common.js` の `NEED_PASSCODE` を `true` にする
 3. 参加者には URL と一緒に合言葉を伝える
 
 合言葉は書き込み（回答・編集・削除）だけに必要で、表の閲覧には要りません。
@@ -84,3 +102,6 @@ GAS の URL はページのソースから誰でも見られるため、URL を�
 - 同じ名前での新規回答は受け付けません
 - 表は 30 秒ごと、またはタブに戻ったときに自動で更新されます
 - 名前・コメントが `=` などで始まる場合は、数式として動かないように先頭に `'` を付けて保存します
+- 戦績は `games` シートに 1 半荘 1 行で保存されます。保存するのは卓で計算した最終ポイントで、順位は表示のたびに計算します
+- 戦績の登録・編集・削除は `log` シートに残ります
+- `games` シートの列は並べ替えたり増減したりしないでください（見出しが違うと、戦績の読み書きを止めます）

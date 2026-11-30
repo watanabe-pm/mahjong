@@ -3,16 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>年末麻雀大会 日程調整</title>
+    <title>MAJAN LEAGUE SEASON 2026</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
+    <script src="common.js" defer></script>
+    <script src="scoring.js" defer></script>
+    <script src="home.js" defer></script>
   </head>
   <body>
+    <nav class="nav" aria-label="ページ">
+      <a href="index.html" aria-current="page">HOME</a>
+      <a href="schedule.html">SCHEDULE</a>
+      <a href="rules.html">RULES</a>
+      <a href="results.html">RESULTS</a>
+    </nav>
     <header>
       <img
         class="hero"
@@ -23,90 +31,39 @@
       />
     </header>
 
-    <section class="stage" aria-label="回答状況">
+    <main class="stage">
+      <section class="event" id="event" aria-label="開催予定" hidden></section>
+
       <div class="titlebox">
-        <p class="eyebrow">SCHEDULE</p>
-        <h1>年末麻雀大会 日程調整</h1>
+        <p class="eyebrow">RANKING</p>
+        <h1 id="season">ランキング</h1>
         <div class="status" id="status">読み込み中…</div>
       </div>
-
-      <div class="table-card">
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr id="head">
-                <th class="name">名前</th>
-              </tr>
-            </thead>
-            <tbody id="body"></tbody>
-            <tfoot>
-              <tr class="sum" id="sum"></tr>
-            </tfoot>
-          </table>
-        </div>
+      <div class="table-card narrow">
+        <table class="rank">
+          <thead>
+            <tr>
+              <th>順位</th>
+              <th class="name">名前</th>
+              <th>ポイント</th>
+              <th>差</th>
+              <th>試合</th>
+            </tr>
+          </thead>
+          <tbody id="rank"></tbody>
+        </table>
       </div>
-      <p class="legend">
-        集計は
-        ○=2点・△=1点で数え、いちばん点が高い日が金色になります。4人で1卓です。表は30秒ごとに更新されます。
+      <p class="legend narrow">
+        今シーズンの全半荘の累計です。差は1つ上の順位との差です。
       </p>
-    </section>
 
-    <section class="formband">
-      <div class="formcard">
-        <h2 id="ftitle">出欠を入力する</h2>
-        <p class="hint" id="fhint">
-          参加できる日に <b class="m-o">○</b>、微妙な日に
-          <b class="m-t">△</b>、無理な日に
-          <b class="m-x">×</b>
-          をつけて「回答する」を押してください。回答を直すときは、上の表で自分の名前をタップします。
-        </p>
-        <form id="form" autocomplete="off">
-          <label class="f" for="name">名前</label>
-          <input
-            type="text"
-            id="name"
-            maxlength="20"
-            placeholder="例：たろう"
-          />
-          <label class="f">候補日</label>
-          <div id="dates"></div>
-          <label class="f" for="cmt">コメント（任意）</label>
-          <textarea
-            id="cmt"
-            maxlength="120"
-            placeholder="例：30日は夕方から参加できます"
-          ></textarea>
-          <div id="keywrap" hidden>
-            <label class="f" for="key">合言葉</label>
-            <input
-              type="text"
-              id="key"
-              maxlength="40"
-              placeholder="幹事から聞いた合言葉"
-            />
-          </div>
-          <div class="actions">
-            <button type="submit" class="btn primary" id="save">
-              回答する
-            </button>
-            <button type="button" class="btn ghost" id="cancel" hidden>
-              新しく入力する
-            </button>
-            <button type="button" class="btn danger" id="del" hidden>
-              この回答を削除
-            </button>
-          </div>
-          <div class="confirm" id="confirm">
-            <span id="ctext">削除しますか？</span>
-            <button type="button" class="btn danger" id="cyes">
-              削除する
-            </button>
-            <button type="button" class="btn ghost" id="cno">やめる</button>
-          </div>
-          <div class="msg" id="msg"></div>
-        </form>
+      <div class="links">
+        <a class="btn primary" href="results.html#record">ポイントを記録する</a>
+        <a class="btn ghost" href="results.html">成績を見る</a>
+        <a class="btn ghost" href="rules.html">ルール</a>
+        <a class="btn ghost" href="schedule.html">日程調整</a>
       </div>
-    </section>
+    </main>
 
     <footer>MAJAN LEAGUE · SEASON 2026</footer>
   </body>

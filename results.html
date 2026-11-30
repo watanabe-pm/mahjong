@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>成績 | MAJAN LEAGUE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="common.js" defer></script>
+    <script src="scoring.js" defer></script>
+    <script src="results.js" defer></script>
+  </head>
+  <body>
+    <nav class="nav" aria-label="ページ">
+      <a href="index.html">HOME</a>
+      <a href="schedule.html">SCHEDULE</a>
+      <a href="rules.html">RULES</a>
+      <a href="results.html" aria-current="page">RESULTS</a>
+    </nav>
+    <main class="stage">
+      <div class="titlebox">
+        <p class="eyebrow">RESULTS</p>
+        <h1>成績</h1>
+        <div class="status" id="status">読み込み中…</div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-history" aria-controls="panel-history">
+          対局履歴
+        </button>
+        <button type="button" role="tab" id="tab-record" aria-controls="panel-record">
+          記録する
+        </button>
+      </div>
+
+      <section id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+        <div class="history" id="history"></div>
+        <p class="legend narrow">
+          日付をタップすると開きます。半荘をタップすると編集・削除できます（合言葉が必要です）。
+        </p>
+      </section>
+
+      <section id="panel-record" role="tabpanel" aria-labelledby="tab-record" hidden>
+        <div class="formcard">
+          <h2 id="ftitle">半荘を記録する</h2>
+          <p class="hint">
+            ウマ・オカ・飛び賞まで計算した最終ポイントを入力します（例：<b>45</b>、<b>-17</b>）。3人分を入れると残り1人は自動で計算するので、卓の計算と合うか確認してください。
+          </p>
+          <form id="form" autocomplete="off">
+            <label class="f" for="date">開催日</label>
+            <input type="date" id="date" />
+            <p class="flabel">名前とポイント</p>
+            <div id="players"></div>
+            <datalist id="names"></datalist>
+            <p class="total" id="total" aria-live="polite"></p>
+            <label class="f" for="key">合言葉</label>
+            <input
+              type="text"
+              id="key"
+              maxlength="40"
+              autocapitalize="off"
+              placeholder="幹事から聞いた合言葉"
+            />
+            <div class="actions">
+              <button type="submit" class="btn primary" id="save" disabled>
+                記録する
+              </button>
+              <button type="button" class="btn ghost" id="cancel" hidden>
+                新しく入力する
+              </button>
+              <button type="button" class="btn danger" id="del" hidden>
+                この半荘を削除
+              </button>
+            </div>
+            <div class="confirm" id="confirm">
+              <span>この半荘を削除しますか？</span>
+              <button type="button" class="btn danger" id="cyes">
+                削除する
+              </button>
+              <button type="button" class="btn ghost" id="cno">やめる</button>
+            </div>
+            <div class="msg" id="msg" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>MAJAN LEAGUE · SEASON 2026</footer>
+  </body>
+</html>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>年末麻雀大会 日程調整</title>
+    <title>日程調整 | MAJAN LEAGUE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
@@ -34,32 +34,39 @@
     <section class="stage" aria-label="回答状況">
       <div class="titlebox">
         <p class="eyebrow">SCHEDULE</p>
-        <h1>年末麻雀大会 日程調整</h1>
+        <h1 id="title">日程調整</h1>
         <div class="status" id="status">読み込み中…</div>
       </div>
 
-      <div class="table-card">
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr id="head">
-                <th class="name">名前</th>
-              </tr>
-            </thead>
-            <tbody id="body"></tbody>
-            <tfoot>
-              <tr class="sum" id="sum"></tr>
-            </tfoot>
-          </table>
-        </div>
+      <div class="event" id="closed" hidden>
+        <h2 class="plain">現在、日程調整は行っていません</h2>
+        <p class="note" id="closednote"></p>
       </div>
-      <p class="legend">
-        集計は
-        ○=2点・△=1点で数え、いちばん点が高い日が金色になります。4人で1卓です。表は30秒ごとに更新されます。
-      </p>
+
+      <div id="answers" hidden>
+        <div class="table-card">
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr id="head">
+                  <th class="name">名前</th>
+                </tr>
+              </thead>
+              <tbody id="body"></tbody>
+              <tfoot>
+                <tr class="sum" id="sum"></tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <p class="legend">
+          集計は
+          ○=2点・△=1点で数え、いちばん点が高い日が金色になります。4人で1卓です。表は30秒ごとに更新されます。
+        </p>
+      </div>
     </section>
 
-    <section class="formband">
+    <section class="formband" id="formband" hidden>
       <div class="formcard">
         <h2 id="ftitle">出欠を入力する</h2>
         <p class="hint">

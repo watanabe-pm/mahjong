@@ -8,9 +8,9 @@
 | --- | --- |
 | `season` | 集計するシーズン |
 | `season_name` | ホームのランキングの見出し |
-| `schedule_open` | `TRUE` ならホームに日程調整カードを出す |
-| `schedule_title` | 日程調整カードのタイトル |
-| `next_date` | 決まった開催日（例：2026-12-28）。`schedule_open` が `FALSE` のときだけホームに表示される |
+| `schedule_open` | `TRUE` なら日程調整を受け付ける（ホームにカードを出す）。`FALSE` なら日程調整ページに「行っていません」と表示する |
+| `schedule_title` | 日程調整のタイトル（ホームのカードと日程調整ページ） |
+| `next_date` | 決まった開催日（例：2026-12-28）。`schedule_open` が `FALSE` のときだけ、ホームと日程調整ページに表示される |
 
 開催日が決まったら、`next_date` に日付を入れて、`schedule_open` を `FALSE` にします。
 

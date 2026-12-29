@@ -13,6 +13,7 @@
     showConfirm,
     dateLabel,
     dayLabel,
+    isoLabel,
     configured,
     storage,
   } = App;
@@ -47,6 +48,7 @@
     pick: emptyPick(), // フォームで選んでいる ○△×
     newId: null, // 直前に保存した回答 id（一度だけ強調表示する）
     busy: false,
+    config: { schedule_open: true }, // 最後に読めた設定
   };
 
   /* ----- 集計 ----- */
@@ -149,11 +151,32 @@
     return null;
   }
 
+  /* ----- 受付中かどうか ----- */
+  // config の schedule_open が FALSE なら、表とフォームの代わりにお知らせを出す
+  function renderOpen(config) {
+    const open = config.schedule_open;
+    $("title").textContent =
+      open && config.schedule_title
+        ? `${config.schedule_title} 日程調整`
+        : "日程調整";
+    $("closednote").textContent = config.next_date
+      ? `次回の開催日は ${isoLabel(config.next_date)} です。`
+      : "次の日程調整が始まると、ここで回答できます。";
+    $("closed").hidden = open;
+    $("answers").hidden = !open;
+    $("formband").hidden = !open;
+  }
+
   /* ----- 通信 ----- */
   async function load() {
     if (state.busy) return;
+    // 設定だけ読めないときは、回答できるように受付中として扱う
+    const results = App.getResults().catch(() => null);
     state.rows = await App.getAnswers();
+    const d = await results;
     renderTable();
+    if (d) state.config = d.config;
+    renderOpen(state.config);
   }
 
   function setBusy(on) {

@@ -22,9 +22,18 @@
   --soft: #c9c4b8;
   --dim: #6f6c66;
 }
+
+/* ===== 基本 ===== */
 * {
   box-sizing: border-box;
   min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
 }
 body {
   margin: 0;
@@ -73,6 +82,8 @@ h1 {
   color: var(--gold2);
   min-height: 1.4em;
 }
+
+/* ===== 表と日付のプレート ===== */
 .table-card {
   max-width: 1000px;
   margin: 0 auto;
@@ -221,6 +232,8 @@ tr.sum td.name {
   margin: 12px auto 0;
   max-width: 1000px;
 }
+
+/* ===== 入力フォーム ===== */
 .formband {
   padding: 0 max(5vw, 16px) clamp(28px, 4vw, 48px);
 }
@@ -273,12 +286,6 @@ textarea::placeholder {
 textarea {
   min-height: 72px;
   resize: vertical;
-}
-input:focus-visible,
-textarea:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--gold2);
-  outline-offset: 2px;
 }
 .drow {
   display: flex;
@@ -383,6 +390,8 @@ button:focus-visible {
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* ===== フッター ===== */
 footer {
   padding: 20px 16px 32px;
   text-align: center;
@@ -402,33 +411,8 @@ footer {
     }
   }
 }
-@media (max-width: 600px) {
-  .formcard {
-    padding: 20px 16px;
-  }
-  .tile {
-    width: 52px;
-    height: 62px;
-  }
-  .tile b {
-    font-size: 18px;
-  }
-  td.mark {
-    font-size: 19px;
-  }
-  th.name,
-  td.name {
-    padding-left: 10px;
-  }
-  .danger {
-    margin-left: 0;
-  }
-}
 
 /* ===== ナビ ===== */
-[hidden] {
-  display: none !important;
-}
 .nav {
   display: flex;
   justify-content: center;
@@ -453,11 +437,6 @@ footer {
 .nav a[aria-current] {
   color: var(--gold2);
   border-color: var(--gold);
-}
-a:focus-visible,
-.game:focus-visible {
-  outline: 2px solid var(--gold2);
-  outline-offset: 2px;
 }
 a.btn {
   display: inline-flex;
@@ -599,10 +578,6 @@ table.rank {
   letter-spacing: 0.06em;
   cursor: pointer;
 }
-.seasonbar select:focus-visible {
-  outline: 2px solid var(--gold2);
-  outline-offset: 2px;
-}
 .history {
   max-width: 640px;
   margin: 20px auto 0;
@@ -635,7 +610,6 @@ table.rank {
   transform: rotate(-135deg);
 }
 .day summary:focus-visible {
-  outline: 2px solid var(--gold2);
   outline-offset: -2px;
 }
 .day summary b {
@@ -865,6 +839,26 @@ input[type="date"] {
 
 /* ===== 狭い幅 ===== */
 @media (max-width: 600px) {
+  .formcard {
+    padding: 20px 16px;
+  }
+  .tile {
+    width: 52px;
+    height: 62px;
+  }
+  .tile b {
+    font-size: 18px;
+  }
+  td.mark {
+    font-size: 19px;
+  }
+  th.name,
+  td.name {
+    padding-left: 10px;
+  }
+  .danger {
+    margin-left: 0;
+  }
   .tiles {
     display: grid;
     grid-template-columns: repeat(6, 1fr);

@@ -37,7 +37,9 @@
 | --- | --- |
 | `index.html` / `js/home.js` | ホーム（開催予定・ランキング） |
 | `schedule.html` / `js/schedule.js` | 日程調整 |
-| `results.html` / `js/results.js` | 対局履歴・ポイントの記録 |
+| `results.html` / `js/results.js` | 成績（タブと通信） |
+| `js/results-history.js` | 成績：シーズンの切り替え・順位表・対局履歴 |
+| `js/results-record.js` | 成績：ポイントの記録・名前の追加と編集 |
 | `rules.html` | ルール |
 | `js/common.js` | 設定（`GAS_URL`・候補日）と共通処理 |
 | `js/scoring.js` | 順位・集計 |

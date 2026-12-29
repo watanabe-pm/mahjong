@@ -36,6 +36,13 @@
     busy: "混み合っています。少し待ってからもう一度押してください。",
   };
 
+  // 半荘の誤り（Scoring.validateGame と Code.gs が返すコード）→ 表示文
+  const GAME_ERR = {
+    players: "4人の名前を、重ならないように入力してください。",
+    total: "ポイントの合計が0になっていません。",
+    date: "開催日を入力してください。",
+  };
+
   /* ----- 画面 ----- */
   const ESC_MAP = {
     "&": "&amp;",
@@ -163,6 +170,7 @@
     MARKS,
     TEXT,
     ERR,
+    GAME_ERR,
     $,
     esc,
     setMsg,

@@ -4,7 +4,7 @@
 
 **公開ページ：** https://watanabe-pm.github.io/mahjong/
 
-![MAJAN LEAGUE SEASON 2026](images/bg.png)
+![MAJAN LEAGUE](images/bg.png)
 
 ## 主な機能
 

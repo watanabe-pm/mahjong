@@ -171,6 +171,40 @@ test("保存・編集・削除と log", () => {
   assert.equal(g.post(save({ id: r.id })).error, "notfound");
 });
 
+test("名前の変更：全シーズンの戦績と日程調整をまとめて変える", () => {
+  const g = boot();
+  g.setup();
+  const a = Object.fromEntries(
+    [26, 27, 28, 29, 30, 31].map((d) => [`d12${d}`, "o"]),
+  );
+  g.post({ action: "save", name: "たろう", a, cmt: "" });
+  g.post(save());
+  g.post(save());
+  g.sheets.games.rows[1][1] = "2025";
+  g.sheets.games.rows.splice(2, 0, []); // 途中に空行があっても行がずれない
+  const rename = (from, to, key = "pon") =>
+    g.post({ action: "game.rename", from, to, key });
+
+  assert.equal(rename("たろう", "太郎", "x").error, "passcode");
+  assert.equal(rename("たろう", " ").error, "name");
+  assert.equal(rename("たろう", "はなこ").error, "duplicate");
+  assert.equal(rename("だれか", "太郎").error, "noname");
+
+  const before = g.get({ view: "results" }).games;
+  const r = rename("たろう", "太郎");
+  assert.deepEqual(
+    r.games,
+    before.map((x) => ({
+      ...x,
+      players: x.players.map((p, i) => (i ? p : { ...p, name: "太郎" })),
+    })),
+  );
+  assert.equal(r.games.length, 2);
+  assert.equal(g.get().rows[0].name, "太郎");
+  assert.equal(g.sheets.log.rows.at(-1)[1], "rename");
+  assert.equal(rename("太郎", "=1").games[0].players[0].name, "=1");
+});
+
 test("同じ newId の送り直しは二重登録にならない", () => {
   const g = boot();
   g.post(save({ newId: "g_abcdefgh" }));

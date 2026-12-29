@@ -72,8 +72,35 @@
             <label class="f" for="date">開催日</label>
             <input type="date" id="date" />
             <p class="flabel">名前とポイント</p>
+            <div class="names" id="names" role="group" aria-label="名前を選ぶ"></div>
+            <p class="pickhint" id="pickhint">
+              タップすると上の行から順に入り、もう一度タップすると外れます。
+            </p>
+            <div class="nametools">
+              <button type="button" id="addname" aria-expanded="false" disabled>
+                ＋ 名前を追加
+              </button>
+              <button type="button" id="editname" aria-expanded="false" disabled>
+                名前を編集
+              </button>
+            </div>
+            <div class="namepanel" id="namepanel" hidden>
+              <label class="f" for="newname" id="newnamelabel">追加する名前</label>
+              <input type="text" id="newname" maxlength="20" />
+              <p class="pickhint" id="renamehint" hidden>
+                全シーズンの成績と日程調整の名前も、まとめて変わります（合言葉が必要です）。
+              </p>
+              <div class="actions">
+                <button type="button" class="btn primary" id="nameok">
+                  追加する
+                </button>
+                <button type="button" class="btn ghost" id="namecancel">
+                  やめる
+                </button>
+              </div>
+            </div>
+            <div class="msg" id="namemsg" aria-live="polite"></div>
             <div id="players"></div>
-            <datalist id="names"></datalist>
             <p class="total" id="total" aria-live="polite"></p>
             <label class="f" for="key">合言葉</label>
             <input

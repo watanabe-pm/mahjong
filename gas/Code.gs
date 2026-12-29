@@ -10,6 +10,7 @@
  *   GET  ?view=results : {ok, config, games}
  *   POST : {action:"game.save", id?, newId?, date, players:[{name, pt}×4], key}
  *          {action:"game.delete", id, key}
+ *          {action:"game.rename", from, to, key} … 全シーズンの戦績と日程調整の名前を変える
  *     id    … 編集のときに付ける、半荘の id
  *     newId … 新規のときに付ける、ブラウザが作る id。送り直しても二重に登録されない
  *     pt    … 最終ポイント（ウマ・オカ・飛び賞込み、0.1単位、4人の合計は0）
@@ -88,6 +89,7 @@ function handle_(body) {
     case 'delete': return deleteAnswer_(body);
     case 'game.save': return saveGame_(body);
     case 'game.delete': return deleteGame_(body);
+    case 'game.rename': return renamePlayer_(body);
     default: return fail_('action');
   }
 }
@@ -213,6 +215,29 @@ function deleteGame_(body) {
   return results_();
 }
 
+// 名前を変える。すでにいる名前には変えられない（2人の成績が混ざると元に戻せないため）
+function renamePlayer_(body) {
+  const from = clean_(body.from, 20);
+  const to = clean_(body.to, 20);
+  if (!from || !to) return fail_('name');
+
+  const columns = [[GAMES, SEATS.map((n) => 'p' + n + '_name')], [ANSWERS, ['name']]];
+  const cells = [];
+  columns.forEach(([def, headers]) => {
+    const sh = openSheet_(def);
+    readAllRows_(sh, def).forEach((row, i) => headers.forEach((h) => {
+      cells.push({ sh: sh, row: i + 2, col: def.headers.indexOf(h) + 1, name: text_(row[h]) });
+    }));
+  });
+  if (cells.some((c) => c.name === to)) return fail_('duplicate');
+  const targets = cells.filter((c) => c.name === from);
+  if (!targets.length) return fail_('noname');
+
+  log_('rename', '', { name: from }, { name: to });
+  targets.forEach((c) => c.sh.getRange(c.row, c.col, 1, 1).setValues([[safe_(to)]]));
+  return results_();
+}
+
 // rowNo が負なら末尾に足す
 function writeGame_(sh, rowNo, game) {
   let target = rowNo;
@@ -308,10 +333,14 @@ function openSheet_(def) {
 
 // 見出しをキーにした行の一覧（先頭の列が空の行は除く）
 function readRows_(sh, def) {
+  return readAllRows_(sh, def).filter((r) => r[def.headers[0]]);
+}
+
+// 空の行も含めた一覧（i 番目がシートの i + 2 行目）
+function readAllRows_(sh, def) {
   const n = sh.getLastRow();
   if (n < 2) return [];
   return sh.getRange(2, 1, n - 1, def.headers.length).getValues()
-    .filter((row) => row[0])
     .map((row) => toObject_(def, row));
 }
 

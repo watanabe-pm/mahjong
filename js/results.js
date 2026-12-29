@@ -12,6 +12,7 @@
     saved: "記録しました。",
     alreadySaved: "さきほどの半荘は保存できていました。",
     updated: "更新しました。",
+    renamed: "名前を変更しました。",
   };
   const ERR = {
     ...App.ERR,
@@ -20,6 +21,10 @@
     players: "4人の名前を、重ならないように入力してください。",
     total: "ポイントの合計が0になっていません。",
     date: "開催日を入力してください。",
+    name: "名前を入力してください。",
+    duplicate: "同じ名前の人がすでにいます。",
+    noname: "その名前は見つかりません。ページを開き直してください。",
+    action: "この操作にはまだ対応していません（GAS の再デプロイが必要です）。",
     notfound: "その半荘は削除されています。対局履歴を確認してください。",
   };
 
@@ -29,6 +34,9 @@
     season: "", // 選んで見ているシーズン（空なら今シーズン）
     loaded: false,
     answerNames: [], // 日程調整の回答者（名前の候補に使う）
+    added: [], // 追加したが、まだ記録には使っていない名前
+    panel: "", // 名前のパネル："add"（追加）/ "edit"（編集）/ ""（閉じている）
+    renaming: "", // 編集する名前（"" はまだ選んでいない）
     open: new Set(), // 対局履歴で開いている開催日（自動更新で閉じないように覚える）
     editing: null, // 編集中の半荘 id
     newId: "", // 新規登録に使う id（保存できるまで変えない）
@@ -136,7 +144,7 @@
     $("players").innerHTML = SEATS.map((i) => {
       const who = `${i + 1}人目`;
       return `<div class="prow">
-        <input type="text" id="n${i}" data-i="${i}" list="names" maxlength="20" placeholder="名前" aria-label="${who}の名前" />
+        <input type="text" id="n${i}" data-i="${i}" readonly placeholder="上から選ぶ" aria-label="${who}の名前" />
         <button type="button" class="sign" data-i="${i}" aria-label="${who}のプラスマイナスを切り替える">±</button>
         <input type="text" class="point" id="s${i}" data-i="${i}" inputmode="decimal" maxlength="6" placeholder="0" aria-label="${who}のポイント" />
         <span class="pinfo" id="i${i}"></span>
@@ -192,16 +200,104 @@
   }
 
   const knownNames = () =>
-    new Set([
-      ...state.games.flatMap((g) => g.players.map((p) => p.name)),
-      ...state.answerNames,
-    ]);
+    new Set(
+      [
+        ...state.games.flatMap((g) => g.players.map((p) => p.name)),
+        ...state.answerNames,
+        ...state.added,
+      ].filter(Boolean),
+    );
 
+  const nameButtons = () => [...$("names").children];
+
+  // 名前のボタン。入力中にフォーカスを失わないように、顔ぶれが変わったときだけ作り直す
   function renderNames() {
-    $("names").innerHTML = [...knownNames()]
-      .sort((a, b) => a.localeCompare(b, "ja"))
-      .map((n) => `<option value="${esc(n)}"></option>`)
+    const names = [...knownNames()].sort((a, b) => a.localeCompare(b, "ja"));
+    const shown = nameButtons().map((b) => b.dataset.name);
+    if (JSON.stringify(shown) === JSON.stringify(names)) return;
+    $("names").innerHTML = names
+      .map(
+        (n) => `<button type="button" data-name="${esc(n)}">${esc(n)}</button>`,
+      )
       .join("");
+  }
+
+  // 選んだ名前は空いているいちばん上の行に入れる。選択済みなら外す（ポイントは残す）
+  function toggleName(name) {
+    const names = SEATS.map((i) => nameInput(i).value.trim());
+    const seat = names.indexOf(name);
+    const target = seat >= 0 ? seat : names.indexOf("");
+    if (target < 0) return;
+    nameInput(target).value = seat >= 0 ? "" : name;
+    renderPreview();
+  }
+
+  /* ----- 名前の追加・編集 ----- */
+  const setNameMsg = (t) => ($("namemsg").textContent = t);
+
+  // mode は "add" / "edit"、"" で閉じる。編集は、直す名前（renaming）を選ぶと入力欄が出る
+  function showPanel(mode, renaming = "") {
+    state.panel = mode;
+    state.renaming = renaming;
+    const typing = mode === "add" || !!renaming;
+    $("addname").setAttribute("aria-expanded", String(mode === "add"));
+    $("editname").setAttribute("aria-expanded", String(mode === "edit"));
+    $("pickhint").textContent =
+      mode === "edit"
+        ? "直す名前をタップしてください。"
+        : "タップすると上の行から順に入り、もう一度タップすると外れます。";
+    $("namepanel").hidden = !typing;
+    $("newnamelabel").textContent = renaming
+      ? `「${renaming}」の新しい名前`
+      : "追加する名前";
+    $("renamehint").hidden = !renaming;
+    $("newname").value = renaming;
+    $("nameok").textContent = renaming ? "変更する" : "追加する";
+    setNameMsg("");
+    renderPreview();
+    if (typing) $("newname").focus();
+  }
+
+  function addName(name) {
+    if (!knownNames().has(name)) state.added.push(name);
+    renderNames();
+    // すでにいる名前なら、その名前を選ぶだけにする
+    if (!SEATS.some((i) => nameInput(i).value === name)) toggleName(name);
+    showPanel("");
+  }
+
+  async function renameName(from, to) {
+    if (to === from) {
+      showPanel("");
+      return;
+    }
+    if (knownNames().has(to)) {
+      setNameMsg(ERR.duplicate);
+      return;
+    }
+    const replace = (n) => (n === from ? to : n);
+    const saved =
+      state.answerNames.includes(from) ||
+      state.games.some((g) => g.players.some((p) => p.name === from));
+    if (saved) {
+      if (!checkKey(setNameMsg)) return;
+      const payload = { action: "game.rename", from, to };
+      if (!(await send(payload, setNameMsg))) return;
+    }
+    state.answerNames = state.answerNames.map(replace);
+    state.added = state.added.map(replace);
+    for (const i of SEATS) nameInput(i).value = replace(nameInput(i).value);
+    renderNames();
+    showPanel("");
+    setNameMsg(TEXT.renamed);
+  }
+
+  function submitName() {
+    if (state.busy) return;
+    const name = $("newname").value.trim();
+    if (!name) setNameMsg(ERR.name);
+    else if (state.renaming) renameName(state.renaming, name);
+    else addName(name);
   }
 
   // 合計・順位・保存ボタンを更新する
@@ -211,23 +307,31 @@
     const sum10 = Scoring.sum10(pts.map((v) => v || 0));
     const complete = pts.every(Number.isFinite) && sum10 === 0;
     const ranked = complete ? Scoring.rankGame({ players }) : null;
-    const known = knownNames();
 
-    players.forEach(({ name, pt }, i) => {
+    players.forEach(({ pt }, i) => {
       const isAuto = i === state.auto;
       $(`i${i}`).innerHTML = [
         Number.isNaN(pt) && "数字で入力（例：-17）",
         isAuto && "自動計算",
         ranked && `<b>${ranked[i].rank}位</b>`,
-        name &&
-          state.loaded &&
-          !known.has(name) &&
-          "<em>はじめての名前です</em>",
       ]
         .filter(Boolean)
         .join("　");
       pointInput(i).classList.toggle("auto", isAuto);
     });
+
+    // 4人そろったら、選んでいない名前は押せなくする（名前の編集中は、どれでも選べる）
+    const picked = players.map((p) => p.name);
+    for (const b of nameButtons()) {
+      const on = picked.includes(b.dataset.name);
+      b.setAttribute("aria-pressed", String(on));
+      b.disabled =
+        state.busy ||
+        (state.panel !== "edit" && !on && !picked.includes(""));
+      b.classList.toggle("target", b.dataset.name === state.renaming);
+    }
+    for (const id of ["addname", "editname", "nameok", "namecancel"])
+      $(id).disabled = state.busy || !state.loaded;
 
     const rest = sum10 === 0 ? "未入力があります" : "0になるように入力";
     $("total").innerHTML = complete
@@ -266,9 +370,9 @@
   }
 
   // 合言葉が空なら知らせて false
-  function checkKey() {
+  function checkKey(show = setMsg) {
     if (getKey()) return true;
-    setMsg(TEXT.noKey);
+    show(TEXT.noKey);
     $("key").focus();
     return false;
   }
@@ -306,13 +410,13 @@
     }
   }
 
-  // 成功したら true。失敗したら理由を表示する
-  async function send(payload) {
+  // 成功したら true。失敗したら理由を show で表示する
+  async function send(payload, show = setMsg) {
     const key = getKey();
     state.busy = true;
     state.seq += 1;
     renderPreview();
-    setMsg(TEXT.sending);
+    show(TEXT.sending);
     let error = TEXT.network;
     try {
       const d = await App.post({ ...payload, key });
@@ -325,7 +429,7 @@
       // TEXT.network を表示する
     }
     state.busy = false;
-    setMsg(error);
+    show(error);
     renderPreview();
     return !error;
   }
@@ -388,6 +492,27 @@
     true,
   );
 
+  $("names").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (state.panel === "edit") showPanel("edit", b.dataset.name);
+    else toggleName(b.dataset.name);
+  });
+  for (const [id, mode] of [
+    ["addname", "add"],
+    ["editname", "edit"],
+  ])
+    $(id).addEventListener("click", () =>
+      showPanel(state.panel === mode ? "" : mode),
+    );
+  $("nameok").addEventListener("click", submitName);
+  $("namecancel").addEventListener("click", () => showPanel(""));
+  // Enter で半荘が記録されないようにする（変換を確定する Enter は無視）
+  $("newname").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (!e.isComposing) submitName();
+  });
   $("players").addEventListener("input", ({ target }) => {
     if (isPointInput(target)) fillAuto(Number(target.dataset.i));
     renderPreview();

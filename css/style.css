@@ -714,6 +714,81 @@ table.rank {
 }
 
 /* ===== 記録フォーム ===== */
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.names button {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--deep);
+  color: var(--ink);
+  font:
+    500 15px "Noto Sans JP",
+    sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.names button[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--goldink);
+  font-weight: 700;
+}
+.names button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.names button.target {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}
+.pickhint {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.nametools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nametools button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gold2);
+  font:
+    500 14px "Noto Sans JP",
+    sans-serif;
+  cursor: pointer;
+}
+.nametools button[aria-expanded="true"] {
+  border: 1.5px solid var(--gold);
+}
+.nametools button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.namepanel {
+  margin-top: 12px;
+  padding: 0 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.namepanel .actions {
+  margin-top: 12px;
+}
+.prow input[readonly] {
+  background: transparent;
+  cursor: default;
+}
 .flabel {
   margin: 18px 0 6px;
   font-size: 15px;
@@ -757,10 +832,6 @@ input[type="date"] {
 .pinfo b,
 .total b {
   color: var(--gold2);
-}
-.pinfo em {
-  font-style: normal;
-  color: var(--warn);
 }
 .total {
   margin: 12px 0 0;

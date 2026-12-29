@@ -69,19 +69,27 @@
     return dayLabel({ m: +m[2], d: +m[3], w: "日月火水木金土"[day] });
   }
 
+  // 日付のプレート
+  const dateTile = (x, cls = "") =>
+    `<span class="${`tile ${cls}`.trim()}"><b>${dateLabel(x)}</b><small>${x.w}</small></span>`;
+
   /* ----- ランキングの表（ホームと成績で使う） ----- */
+  const RANK_HEAD = `<thead><tr><th>順位</th><th class="name">名前</th><th>ポイント</th><th>差</th><th>試合</th></tr></thead>`;
+
   function rankRow(s) {
     const diff = s.diff10 === null ? "—" : Scoring.formatAbs(s.diff10);
     const minus = s.total10 < 0 ? " minus" : "";
     return `<tr class="${s.rank === 1 ? "top" : ""}"><td class="num">${s.rank}</td><td class="name">${esc(s.name)}</td><td class="num pt${minus}">${Scoring.formatPt(s.total10)}</td><td class="num">${diff}</td><td class="num">${s.count}</td></tr>`;
   }
 
-  // config.season のシーズンの順位表の行
-  const rankRows = (games, config) =>
-    Scoring.standings(Scoring.aggregate(games, config))
-      .map(rankRow)
-      .join("") ||
-    `<tr class="empty"><td colspan="5">まだ対局の記録はありません。</td></tr>`;
+  // Scoring.standings の結果を表にする
+  function rankTable(standings, caption = "") {
+    const rows =
+      standings.map(rankRow).join("") ||
+      `<tr class="empty"><td colspan="5">まだ対局の記録はありません。</td></tr>`;
+    const title = caption && `<caption>${esc(caption)}</caption>`;
+    return `<table class="rank">${title}${RANK_HEAD}<tbody>${rows}</tbody></table>`;
+  }
 
   /* ----- 保存領域 ----- */
   const storage = {
@@ -178,7 +186,8 @@
     dateLabel,
     dayLabel,
     isoLabel,
-    rankRows,
+    dateTile,
+    rankTable,
     storage,
     configured,
     getAnswers,

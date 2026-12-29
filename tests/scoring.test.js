@@ -89,6 +89,39 @@ test("新しい順：日付、登録時刻、登録順の逆", () => {
   assert.equal(list[0].id, "a"); // 元の配列は変えない
 });
 
+test("開催日ごとに分ける：どちらも新しい順", () => {
+  const g = (id, date, created_at) => ({ id, date, created_at });
+  const days = S.gamesByDate([
+    g("a", "2026-12-28", "1"),
+    g("b", "2026-12-29", "2"),
+    g("c", "2026-12-28", "3"),
+  ]);
+  assert.deepEqual(
+    days.map(([date, games]) => [date, games.map((x) => x.id)]),
+    [
+      ["2026-12-29", ["b"]],
+      ["2026-12-28", ["c", "a"]],
+    ],
+  );
+  assert.deepEqual(S.gamesByDate([]), []);
+});
+
+test("順位表：誤りのある半荘しかなければ空", () => {
+  const config = { season: "2026" };
+  const bad = game([99, 5, -17, -33]);
+  assert.deepEqual(S.standings([bad], config), []);
+  const list = S.standings([bad, game([-33, 45, -17, 5])], config);
+  assert.deepEqual(
+    list.map((x) => [x.rank, x.name, x.total10]),
+    [
+      [1, "B", 450],
+      [2, "D", 50],
+      [3, "C", -170],
+      [4, "A", -330],
+    ],
+  );
+});
+
 test("5人以上でも全員が集計に入る", () => {
   const g = (names) => ({
     ...game([45, 5, -17, -33]),
@@ -99,7 +132,7 @@ test("5人以上でも全員が集計に入る", () => {
 });
 
 test("順位表：差と同ポイント", () => {
-  const s = S.standings([
+  const s = S.rankTotals([
     { name: "b", total10: 880, count: 1 },
     { name: "c", total10: -126, count: 1 },
     { name: "a", total10: 1523, count: 1 },
@@ -109,7 +142,7 @@ test("順位表：差と同ポイント", () => {
   assert.deepEqual(col("name"), ["a", "b", "d", "c"]);
   assert.deepEqual(col("rank"), [1, 2, 2, 4]);
   assert.deepEqual(col("diff10"), [null, 643, 643, 1006]);
-  assert.deepEqual(S.standings([]), []);
+  assert.deepEqual(S.rankTotals([]), []);
 });
 
 test("BEST日", () => {

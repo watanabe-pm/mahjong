@@ -23,7 +23,9 @@
         .join("");
     select.value = season;
     select.disabled = false;
-    $("rank").innerHTML = App.rankRows(state.games, { season });
+    $("rank").innerHTML = App.rankTable(
+      Scoring.standings(state.games, { season }),
+    );
     renderHistory(season);
   }
 
@@ -57,31 +59,26 @@
   }
 
   // その日の順位表。正しい半荘が1つもなければ出さない
-  function renderDayTotal(games) {
-    const valid = games.filter((g) => !Scoring.validateGame(g));
-    if (!valid.length) return "";
-    const rows = App.rankRows(valid, { season: valid[0].season });
-    return `<div class="table-card daytotal"><table class="rank"><caption>DAILY RANKING</caption><thead><tr><th>順位</th><th class="name">名前</th><th>ポイント</th><th>差</th><th>試合</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  function renderDayRank(games, season) {
+    const standings = Scoring.standings(games, { season });
+    if (!standings.length) return "";
+    return `<div class="table-card dayrank">${App.rankTable(standings, "DAILY RANKING")}</div>`;
   }
 
-  function renderDay([date, games]) {
+  function renderDay([date, games], season) {
     const bad = games.some(Scoring.validateGame)
       ? `<span class="bad">データに誤りあり</span>`
       : "";
     const open = state.open.has(date) ? " open" : "";
-    return `<details class="day" data-date="${esc(date)}"${open}><summary><b>${esc(isoLabel(date))}</b><small>${games.length}半荘</small>${bad}</summary>${renderDayTotal(games)}<div class="games">${games.map(renderGame).join("")}</div></details>`;
+    return `<details class="day" data-date="${esc(date)}"${open}><summary><b>${esc(isoLabel(date))}</b><small>${games.length}半荘</small>${bad}</summary>${renderDayRank(games, season)}<div class="games">${games.map(renderGame).join("")}</div></details>`;
   }
 
   function renderHistory(season) {
-    const days = new Map();
-    for (const g of Scoring.newestFirst(
+    const days = Scoring.gamesByDate(
       Scoring.seasonGames(state.games, { season }),
-    )) {
-      if (!days.has(g.date)) days.set(g.date, []);
-      days.get(g.date).push(g);
-    }
+    );
     $("history").innerHTML =
-      [...days].map(renderDay).join("") ||
+      days.map((day) => renderDay(day, season)).join("") ||
       `<p class="none">まだ対局の記録はありません。</p>`;
   }
 

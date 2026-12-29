@@ -1,16 +1,13 @@
 // ホーム：開催予定カードとランキング
 (() => {
   "use strict";
-  const { DATES, $, esc, dateLabel, dayLabel, isoLabel } = App;
+  const { DATES, $, esc, dateTile, dayLabel, isoLabel } = App;
 
   /* ----- 開催予定カード ----- */
   // rows が null なら回答を読めていない
   function scheduleCard(config, rows) {
     const best = rows ? Scoring.bestDates(rows, DATES) : [];
-    const tiles = DATES.map(
-      (x, i) =>
-        `<span class="tile${best[i] ? " best" : ""}"><b>${dateLabel(x)}</b><small>${x.w}</small></span>`,
-    );
+    const tiles = DATES.map((x, i) => dateTile(x, best[i] ? "best" : ""));
     const bestText = DATES.filter((_, i) => best[i])
       .map(dayLabel)
       .join("・");
@@ -36,7 +33,7 @@
   /* ----- ランキング ----- */
   function renderRanking(config, games) {
     $("season").textContent = config.season_name || "ランキング";
-    $("rank").innerHTML = App.rankRows(games, config);
+    $("rank").innerHTML = App.rankTable(Scoring.standings(games, config));
   }
 
   App.start(async () => {

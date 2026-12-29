@@ -12,6 +12,7 @@
     setMsg,
     showConfirm,
     dateLabel,
+    dateTile,
     dayLabel,
     isoLabel,
     configured,
@@ -54,16 +55,12 @@
   /* ----- 集計 ----- */
   const countMark = (k, v) => state.rows.filter((r) => r.a[k] === v).length;
 
-  const bestFlags = () => Scoring.bestDates(state.rows, DATES);
-
   /* ----- 表の描画 ----- */
   function renderHead() {
-    const best = bestFlags();
+    const best = Scoring.bestDates(state.rows, DATES);
     const cols = DATES.map((x, i) => {
-      const cls = ["tile", dayClass(x.w), best[i] && "best"]
-        .filter(Boolean)
-        .join(" ");
-      return `<th><span class="${cls}"><b>${dateLabel(x)}</b><small>${x.w}</small></span><span class="besttag">${best[i] ? "BEST" : ""}</span></th>`;
+      const cls = [dayClass(x.w), best[i] && "best"].filter(Boolean).join(" ");
+      return `<th>${dateTile(x, cls)}<span class="besttag">${best[i] ? "BEST" : ""}</span></th>`;
     });
     $("head").innerHTML =
       `<th class="name">名前</th>${cols.join("")}<th>コメント</th>`;

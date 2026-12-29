@@ -118,15 +118,16 @@ const save = (extra = {}) => ({
   ],
   ...extra,
 });
+// 全候補日に同じ印を付けた回答
+const allMarks = (mark) =>
+  Object.fromEntries([26, 27, 28, 29, 30, 31].map((d) => [`d12${d}`, mark]));
 const named = (name) =>
   save().players.map((p, i) => (i ? p : { ...p, name }));
 
 test("日程調整は今までどおり（合言葉なし）", () => {
   const g = boot();
   assert.deepEqual(g.get(), { ok: true, rows: [] });
-  const a = Object.fromEntries(
-    [26, 27, 28, 29, 30, 31].map((d) => [`d12${d}`, "o"]),
-  );
+  const a = allMarks("o");
   const r = g.post({ action: "save", name: "たろう", a, cmt: "" });
   assert.equal(r.ok, true);
   assert.equal(g.get().rows.length, 1);
@@ -174,9 +175,7 @@ test("保存・編集・削除と log", () => {
 test("名前の変更：全シーズンの戦績だけを変え、日程調整には触らない", () => {
   const g = boot();
   g.setup();
-  const a = Object.fromEntries(
-    [26, 27, 28, 29, 30, 31].map((d) => [`d12${d}`, "o"]),
-  );
+  const a = allMarks("o");
   g.post({ action: "save", name: "たろう", a, cmt: "" });
   g.post(save());
   g.post(save());
@@ -268,9 +267,7 @@ test("games の見出しが違うときは読み書きを止め、作り直せ�
 test("answers 以外を消して setup しても、回答は残る", () => {
   const g = boot();
   g.setup();
-  const a = Object.fromEntries(
-    [26, 27, 28, 29, 30, 31].map((d) => [`d12${d}`, "t"]),
-  );
+  const a = allMarks("t");
   const { id } = g.post({ action: "save", name: "たろう", a, cmt: "=1" });
   g.post(save());
   const before = JSON.stringify(g.sheets.answers.rows);

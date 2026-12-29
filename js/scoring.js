@@ -83,6 +83,16 @@
           compare(b.date, a.date) || compare(b.created_at, a.created_at),
       );
 
+  // 開催日ごとに分けた [date, games] の配列（どちらも新しい順）
+  function gamesByDate(games) {
+    const days = new Map();
+    for (const g of newestFirst(games)) {
+      if (!days.has(g.date)) days.set(g.date, []);
+      days.get(g.date).push(g);
+    }
+    return [...days];
+  }
+
   /* ----- ランキング ----- */
   // 今シーズンの名前ごとの { name, total10, count }。シートの手直しで不正になった半荘は
   // 数えない（画面側では validateGame で見つけて知らせる）
@@ -101,8 +111,8 @@
   }
 
   // ポイントの高い順に並べ、rank と diff10（1つ上の順位との差。1位は null）を付ける
-  function standings(aggregated) {
-    const sorted = [...aggregated].sort(
+  function rankTotals(totals) {
+    const sorted = [...totals].sort(
       (a, b) => b.total10 - a.total10 || compare(a.name, b.name),
     );
     return sorted.map((s) => {
@@ -115,6 +125,9 @@
       };
     });
   }
+
+  // config.season のシーズンの順位表
+  const standings = (games, config) => rankTotals(aggregate(games, config));
 
   /* ----- 日程調整 ----- */
   // いちばん点が高い日（○=2点・△=1点）を true にした配列
@@ -137,7 +150,9 @@
     seasonGames,
     seasons,
     newestFirst,
+    gamesByDate,
     aggregate,
+    rankTotals,
     standings,
     bestDates,
   };

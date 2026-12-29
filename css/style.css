@@ -623,6 +623,21 @@ table.rank {
   font-size: 13px;
   color: var(--warn);
 }
+.daytotal {
+  margin-bottom: 16px;
+  box-shadow: none;
+}
+.daytotal caption {
+  padding: 16px 12px 4px;
+  font:
+    500 14px/1 Oswald,
+    sans-serif;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+.daytotal thead th {
+  padding-top: 8px;
+}
 .day .games {
   padding-bottom: 16px;
 }

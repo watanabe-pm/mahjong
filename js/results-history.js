@@ -56,12 +56,20 @@
     return `<div class="game" role="button" tabindex="0" data-id="${esc(g.id)}" aria-label="この半荘を編集する">${warn}<ol>${players.map(renderPlayer).join("")}</ol></div>`;
   }
 
+  // その日の順位表。正しい半荘が1つもなければ出さない
+  function renderDayTotal(games) {
+    const valid = games.filter((g) => !Scoring.validateGame(g));
+    if (!valid.length) return "";
+    const rows = App.rankRows(valid, { season: valid[0].season });
+    return `<div class="table-card daytotal"><table class="rank"><caption>DAILY RANKING</caption><thead><tr><th>順位</th><th class="name">名前</th><th>ポイント</th><th>差</th><th>試合</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
   function renderDay([date, games]) {
     const bad = games.some(Scoring.validateGame)
       ? `<span class="bad">データに誤りあり</span>`
       : "";
     const open = state.open.has(date) ? " open" : "";
-    return `<details class="day" data-date="${esc(date)}"${open}><summary><b>${esc(isoLabel(date))}</b><small>${games.length}半荘</small>${bad}</summary><div class="games">${games.map(renderGame).join("")}</div></details>`;
+    return `<details class="day" data-date="${esc(date)}"${open}><summary><b>${esc(isoLabel(date))}</b><small>${games.length}半荘</small>${bad}</summary>${renderDayTotal(games)}<div class="games">${games.map(renderGame).join("")}</div></details>`;
   }
 
   function renderHistory(season) {

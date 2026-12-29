@@ -62,6 +62,20 @@
     return dayLabel({ m: +m[2], d: +m[3], w: "日月火水木金土"[day] });
   }
 
+  /* ----- ランキングの表（ホームと成績で使う） ----- */
+  function rankRow(s) {
+    const diff = s.diff10 === null ? "—" : Scoring.formatAbs(s.diff10);
+    const minus = s.total10 < 0 ? " minus" : "";
+    return `<tr class="${s.rank === 1 ? "top" : ""}"><td class="num">${s.rank}</td><td class="name">${esc(s.name)}</td><td class="num pt${minus}">${Scoring.formatPt(s.total10)}</td><td class="num">${diff}</td><td class="num">${s.count}</td></tr>`;
+  }
+
+  // config.season のシーズンの順位表の行
+  const rankRows = (games, config) =>
+    Scoring.standings(Scoring.aggregate(games, config))
+      .map(rankRow)
+      .join("") ||
+    `<tr class="empty"><td colspan="5">まだ対局の記録はありません。</td></tr>`;
+
   /* ----- 保存領域 ----- */
   const storage = {
     get(k) {
@@ -156,6 +170,7 @@
     dateLabel,
     dayLabel,
     isoLabel,
+    rankRows,
     storage,
     configured,
     getAnswers,

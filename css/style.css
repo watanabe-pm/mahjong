@@ -573,9 +573,39 @@ table.rank {
   color: var(--gold2);
   border-color: var(--gold);
 }
+.seasonbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto 16px;
+}
+.seasonbar label {
+  font-size: 14px;
+  color: var(--mute);
+}
+.seasonbar select {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1.5px solid var(--gold);
+  border-radius: 10px;
+  background: var(--deep);
+  color: var(--gold2);
+  font:
+    500 16px Oswald,
+    "Noto Sans JP",
+    sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.seasonbar select:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}
 .history {
   max-width: 640px;
-  margin: 0 auto;
+  margin: 20px auto 0;
 }
 .day {
   border-bottom: 1px solid var(--line);

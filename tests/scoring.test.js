@@ -64,6 +64,16 @@ test("集計：今シーズンの正しい半荘だけを数える", () => {
   assert.deepEqual(a, { name: "A", total10: 290, count: 2 });
 });
 
+test("選べるシーズン：新しい順で、半荘のない今シーズンも入る", () => {
+  const list = ["2026", "2025", "2026", ""].map((season) => ({ season }));
+  assert.deepEqual(S.seasons(list, { season: "2027" }), [
+    "2027",
+    "2026",
+    "2025",
+  ]);
+  assert.deepEqual(S.seasons([], { season: "2026" }), ["2026"]);
+});
+
 test("新しい順：日付、登録時刻、登録順の逆", () => {
   const g = (id, date, created_at) => ({ id, date, created_at });
   const list = [

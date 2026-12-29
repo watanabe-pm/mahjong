@@ -26,6 +26,7 @@
   const state = {
     config: {},
     games: [],
+    season: "", // 選んで見ているシーズン（空なら今シーズン）
     loaded: false,
     answerNames: [], // 日程調整の回答者（名前の候補に使う）
     open: new Set(), // 対局履歴で開いている開催日（自動更新で閉じないように覚える）
@@ -58,6 +59,30 @@
     }
   }
 
+  /* ----- シーズン ----- */
+  function renderSeason() {
+    const seasons = Scoring.seasons(state.games, state.config);
+    if (!seasons.includes(state.season)) state.season = "";
+    const season = state.season || Scoring.currentSeason(state.config);
+    const select = $("season");
+    // 選んでいる途中で閉じないように、選択肢が変わったときだけ作り直す
+    if ([...select.options].map((o) => o.value).join() !== seasons.join())
+      select.innerHTML = seasons
+        .map((s) => `<option value="${esc(s)}">SEASON ${esc(s)}</option>`)
+        .join("");
+    select.value = season;
+    select.disabled = false;
+    $("rank").innerHTML = App.rankRows(state.games, { season });
+    renderHistory(season);
+  }
+
+  function showSeason(season) {
+    const current = Scoring.currentSeason(state.config);
+    state.season = season === current ? "" : season;
+    state.open.clear();
+    renderSeason();
+  }
+
   /* ----- 対局履歴 ----- */
   function renderPlayer({ rank, name, pt10 }) {
     const pt = pt10 === null ? "–" : Scoring.formatPt(pt10);
@@ -88,10 +113,10 @@
     return `<details class="day" data-date="${esc(date)}"${open}><summary><b>${esc(isoLabel(date))}</b><small>${games.length}半荘</small>${bad}</summary><div class="games">${games.map(renderGame).join("")}</div></details>`;
   }
 
-  function renderHistory() {
+  function renderHistory(season) {
     const days = new Map();
     for (const g of Scoring.newestFirst(
-      Scoring.seasonGames(state.games, state.config),
+      Scoring.seasonGames(state.games, { season }),
     )) {
       if (!days.has(g.date)) days.set(g.date, []);
       days.get(g.date).push(g);
@@ -253,7 +278,7 @@
     state.config = d.config || {};
     state.games = Array.isArray(d.games) ? d.games : [];
     state.loaded = true;
-    renderHistory();
+    renderSeason();
     renderNames();
     renderPreview();
   }
@@ -318,6 +343,8 @@
     if (!editing) state.sent = true;
     const target = editing ? { id: editing } : { newId };
     if (await send({ action: "game.save", ...game, ...target })) {
+      // 新しい半荘は今シーズンに入るので、履歴の表示も今シーズンに戻す
+      if (!editing && state.season) showSeason("");
       setForm(null, { keep: !editing });
       setMsg(editing ? TEXT.updated : TEXT.saved);
     }
@@ -334,6 +361,10 @@
   /* ----- イベント ----- */
   for (const t of TABS)
     $(`tab-${t}`).addEventListener("click", () => showTab(t));
+
+  $("season").addEventListener("change", ({ target }) =>
+    showSeason(target.value),
+  );
 
   const editFromEvent = (e) => {
     const el = e.target.closest(".game");

@@ -34,18 +34,9 @@
   }
 
   /* ----- ランキング ----- */
-  function rankRow(s) {
-    const diff = s.diff10 === null ? "—" : Scoring.formatAbs(s.diff10);
-    const minus = s.total10 < 0 ? " minus" : "";
-    return `<tr class="${s.rank === 1 ? "top" : ""}"><td class="num">${s.rank}</td><td class="name">${esc(s.name)}</td><td class="num pt${minus}">${Scoring.formatPt(s.total10)}</td><td class="num">${diff}</td><td class="num">${s.count}</td></tr>`;
-  }
-
   function renderRanking(config, games) {
-    const list = Scoring.standings(Scoring.aggregate(games, config));
     $("season").textContent = config.season_name || "ランキング";
-    $("rank").innerHTML =
-      list.map(rankRow).join("") ||
-      `<tr class="empty"><td colspan="5">まだ対局の記録はありません。</td></tr>`;
+    $("rank").innerHTML = App.rankRows(games, config);
   }
 
   App.start(async () => {

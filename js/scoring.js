@@ -57,10 +57,21 @@
     }));
   }
 
+  const currentSeason = (config) =>
+    String((config && config.season) || DEFAULT_SEASON);
+
   // 今シーズンの半荘
   function seasonGames(games, config) {
-    const season = String((config && config.season) || DEFAULT_SEASON);
+    const season = currentSeason(config);
     return games.filter((g) => String(g.season) === season);
+  }
+
+  // 選べるシーズン（新しい順）。今シーズンは、まだ半荘がなくても入れる
+  function seasons(games, config) {
+    const all = games.map((g) => String(g.season ?? "")).filter(Boolean);
+    return [...new Set([currentSeason(config), ...all])].sort((a, b) =>
+      compare(b, a),
+    );
   }
 
   // 新しい順。同じ時刻なら、あとから登録したほうが先
@@ -122,7 +133,9 @@
     formatPt,
     validateGame,
     rankGame,
+    currentSeason,
     seasonGames,
+    seasons,
     newestFirst,
     aggregate,
     standings,

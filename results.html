@@ -38,6 +38,24 @@
       </div>
 
       <section id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+        <div class="seasonbar">
+          <label for="season">シーズン</label>
+          <select id="season" disabled></select>
+        </div>
+        <div class="table-card narrow">
+          <table class="rank">
+            <thead>
+              <tr>
+                <th>順位</th>
+                <th class="name">名前</th>
+                <th>ポイント</th>
+                <th>差</th>
+                <th>試合</th>
+              </tr>
+            </thead>
+            <tbody id="rank"></tbody>
+          </table>
+        </div>
         <div class="history" id="history"></div>
         <p class="legend narrow">
           日付をタップすると開きます。半荘をタップすると編集・削除できます（合言葉が必要です）。

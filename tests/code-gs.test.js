@@ -171,7 +171,7 @@ test("保存・編集・削除と log", () => {
   assert.equal(g.post(save({ id: r.id })).error, "notfound");
 });
 
-test("名前の変更：全シーズンの戦績と日程調整をまとめて変える", () => {
+test("名前の変更：全シーズンの戦績だけを変え、日程調整には触らない", () => {
   const g = boot();
   g.setup();
   const a = Object.fromEntries(
@@ -200,7 +200,7 @@ test("名前の変更：全シーズンの戦績と日程調整をまとめて�
     })),
   );
   assert.equal(r.games.length, 2);
-  assert.equal(g.get().rows[0].name, "太郎");
+  assert.equal(g.get().rows[0].name, "たろう");
   assert.equal(g.sheets.log.rows.at(-1)[1], "rename");
   assert.equal(rename("太郎", "=1").games[0].players[0].name, "=1");
 });

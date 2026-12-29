@@ -10,7 +10,7 @@
  *   GET  ?view=results : {ok, config, games}
  *   POST : {action:"game.save", id?, newId?, date, players:[{name, pt}×4], key}
  *          {action:"game.delete", id, key}
- *          {action:"game.rename", from, to, key} … 全シーズンの戦績と日程調整の名前を変える
+ *          {action:"game.rename", from, to, key} … 全シーズンの戦績の名前を変える
  *     id    … 編集のときに付ける、半荘の id
  *     newId … 新規のときに付ける、ブラウザが作る id。送り直しても二重に登録されない
  *     pt    … 最終ポイント（ウマ・オカ・飛び賞込み、0.1単位、4人の合計は0）
@@ -221,20 +221,18 @@ function renamePlayer_(body) {
   const to = clean_(body.to, 20);
   if (!from || !to) return fail_('name');
 
-  const columns = [[GAMES, SEATS.map((n) => 'p' + n + '_name')], [ANSWERS, ['name']]];
+  const sh = openSheet_(GAMES);
   const cells = [];
-  columns.forEach(([def, headers]) => {
-    const sh = openSheet_(def);
-    readAllRows_(sh, def).forEach((row, i) => headers.forEach((h) => {
-      cells.push({ sh: sh, row: i + 2, col: def.headers.indexOf(h) + 1, name: text_(row[h]) });
-    }));
-  });
+  readAllRows_(sh, GAMES).forEach((row, i) => SEATS.forEach((n) => {
+    const h = 'p' + n + '_name';
+    cells.push({ row: i + 2, col: GAMES.headers.indexOf(h) + 1, name: text_(row[h]) });
+  }));
   if (cells.some((c) => c.name === to)) return fail_('duplicate');
   const targets = cells.filter((c) => c.name === from);
   if (!targets.length) return fail_('noname');
 
   log_('rename', '', { name: from }, { name: to });
-  targets.forEach((c) => c.sh.getRange(c.row, c.col, 1, 1).setValues([[safe_(to)]]));
+  targets.forEach((c) => sh.getRange(c.row, c.col, 1, 1).setValues([[safe_(to)]]));
   return results_();
 }
 

@@ -33,7 +33,6 @@
     games: [],
     season: "", // 選んで見ているシーズン（空なら今シーズン）
     loaded: false,
-    answerNames: [], // 日程調整の回答者（名前の候補に使う）
     added: [], // 追加したが、まだ記録には使っていない名前
     panel: "", // 名前のパネル："add"（追加）/ "edit"（編集）/ ""（閉じている）
     renaming: "", // 編集する名前（"" はまだ選んでいない）
@@ -203,7 +202,6 @@
     new Set(
       [
         ...state.games.flatMap((g) => g.players.map((p) => p.name)),
-        ...state.answerNames,
         ...state.added,
       ].filter(Boolean),
     );
@@ -276,15 +274,14 @@
       return;
     }
     const replace = (n) => (n === from ? to : n);
-    const saved =
-      state.answerNames.includes(from) ||
-      state.games.some((g) => g.players.some((p) => p.name === from));
+    const saved = state.games.some((g) =>
+      g.players.some((p) => p.name === from),
+    );
     if (saved) {
       if (!checkKey(setNameMsg)) return;
       const payload = { action: "game.rename", from, to };
       if (!(await send(payload, setNameMsg))) return;
     }
-    state.answerNames = state.answerNames.map(replace);
     state.added = state.added.map(replace);
     for (const i of SEATS) nameInput(i).value = replace(nameInput(i).value);
     renderNames();
@@ -397,16 +394,6 @@
     if (state.sent && state.games.some((g) => g.id === state.newId)) {
       setForm(null, { keep: true });
       setMsg(TEXT.alreadySaved);
-    }
-  }
-
-  async function loadAnswerNames() {
-    try {
-      state.answerNames = (await App.getAnswers()).map((r) => r.name);
-      renderNames();
-      renderPreview();
-    } catch {
-      // 名前の候補が減るだけなので何もしない
     }
   }
 
@@ -547,5 +534,4 @@
   setForm(null);
   showTab(location.hash === "#record" ? "record" : "history");
   App.start(load);
-  if (App.configured) loadAnswerNames();
 })();
